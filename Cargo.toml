@@ -1,0 +1,10 @@
+[package]
+name = "bytemsg233"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Rust runtime helpers for bytemsg233 generated code"
+
+[lib]
+name = "bytemsg233"
+path = "src/lib.rs"
