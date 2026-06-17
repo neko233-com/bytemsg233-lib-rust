@@ -284,7 +284,6 @@ pub fn zigzag_decode(value: u64) -> i64 {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
 pub struct ProtocolHello {
     pub version: u64,
-    pub fingerprint: u64,
     pub min_compatible: u64,
 }
 
@@ -293,8 +292,6 @@ pub fn append_protocol_hello(out: &mut Vec<u8>, hello: ProtocolHello) {
     writer.write_header(1, WireType::Varint);
     writer.write_varint(hello.version);
     writer.write_header(2, WireType::Varint);
-    writer.write_varint(hello.fingerprint);
-    writer.write_header(3, WireType::Varint);
     writer.write_varint(hello.min_compatible);
     out.extend_from_slice(&writer.data);
 }
@@ -305,8 +302,7 @@ pub fn read_protocol_hello(data: &[u8]) -> Result<ProtocolHello, &'static str> {
     while let Ok((tag, wire_type)) = reader.read_header() {
         match tag {
             1 => hello.version = reader.read_varint()?,
-            2 => hello.fingerprint = reader.read_varint()?,
-            3 => hello.min_compatible = reader.read_varint()?,
+            2 => hello.min_compatible = reader.read_varint()?,
             _ => reader.skip_field(wire_type)?,
         }
     }
@@ -314,9 +310,6 @@ pub fn read_protocol_hello(data: &[u8]) -> Result<ProtocolHello, &'static str> {
 }
 
 pub fn check_protocol_hello(local: ProtocolHello, remote: ProtocolHello) -> Result<(), &'static str> {
-    if local.fingerprint != 0 && remote.fingerprint != 0 && local.fingerprint != remote.fingerprint {
-        return Err("protocol fingerprint mismatch");
-    }
     if remote.version < local.min_compatible || local.version < remote.min_compatible {
         return Err("protocol version mismatch");
     }
@@ -381,7 +374,7 @@ mod tests {
 
     #[test]
     fn protocol_hello_roundtrips() {
-        let local = ProtocolHello { version: 7, fingerprint: 0xabc, min_compatible: 6 };
+        let local = ProtocolHello { version: 7, min_compatible: 6 };
         let mut data = Vec::new();
         append_protocol_hello(&mut data, local);
         let remote = read_protocol_hello(&data).unwrap();
