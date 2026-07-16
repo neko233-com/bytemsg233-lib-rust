@@ -163,7 +163,8 @@ impl<'a> Reader<'a> {
         if self.data.len() - self.pos < len {
             return Err("unexpected eof");
         }
-        let value = std::str::from_utf8(&self.data[self.pos..self.pos + len]).map_err(|_| "invalid utf8")?;
+        let value = std::str::from_utf8(&self.data[self.pos..self.pos + len])
+            .map_err(|_| "invalid utf8")?;
         self.pos += len;
         Ok(value)
     }
@@ -309,7 +310,10 @@ pub fn read_protocol_hello(data: &[u8]) -> Result<ProtocolHello, &'static str> {
     Ok(hello)
 }
 
-pub fn check_protocol_hello(local: ProtocolHello, remote: ProtocolHello) -> Result<(), &'static str> {
+pub fn check_protocol_hello(
+    local: ProtocolHello,
+    remote: ProtocolHello,
+) -> Result<(), &'static str> {
     if remote.version < local.min_compatible || local.version < remote.min_compatible {
         return Err("protocol version mismatch");
     }
@@ -374,7 +378,10 @@ mod tests {
 
     #[test]
     fn protocol_hello_roundtrips() {
-        let local = ProtocolHello { version: 7, min_compatible: 6 };
+        let local = ProtocolHello {
+            version: 7,
+            min_compatible: 6,
+        };
         let mut data = Vec::new();
         append_protocol_hello(&mut data, local);
         let remote = read_protocol_hello(&data).unwrap();
